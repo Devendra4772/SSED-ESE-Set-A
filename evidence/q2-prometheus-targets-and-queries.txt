@@ -1,0 +1,18 @@
+# Prometheus targets (GET /api/v1/targets)
+bookstore-backend      backend-78f657d4f4-wf8t7     http://10.244.0.15:3000/metrics                                        up
+bookstore-backend      backend-78f657d4f4-shcdk     http://10.244.0.16:3000/metrics                                        up
+kube-state-metrics                                  http://kube-state-metrics.monitoring.svc.cluster.local:8080/metrics    up
+kubernetes-cadvisor                                 https://kubernetes.default.svc:443/api/v1/nodes/bookstore-control-plane/proxy/metrics/cadvisor up
+prometheus                                          http://localhost:9090/metrics                                          up
+
+# sum(rate(http_requests_total[5m]))
+   {} 2.64236546975247
+
+# sum by (status_code) (http_requests_total)
+   {'status_code': '200'} 58
+   {'status_code': '500'} 88
+   {'status_code': '201'} 39
+
+# sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))
+   {} 0.03240500441055212
+

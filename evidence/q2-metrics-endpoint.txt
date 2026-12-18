@@ -1,0 +1,24 @@
+$ curl http://localhost:30081/metrics  (first 40 lines)
+# HELP process_cpu_user_seconds_total Total user CPU time spent in seconds.
+# TYPE process_cpu_user_seconds_total counter
+process_cpu_user_seconds_total 0.451269
+# HELP process_cpu_system_seconds_total Total system CPU time spent in seconds.
+# TYPE process_cpu_system_seconds_total counter
+process_cpu_system_seconds_total 0.19676700000000003
+# HELP process_cpu_seconds_total Total user and system CPU time spent in seconds.
+# TYPE process_cpu_seconds_total counter
+process_cpu_seconds_total 0.648036
+# HELP process_resident_memory_bytes Resident memory size in bytes.
+# TYPE process_resident_memory_bytes gauge
+process_resident_memory_bytes 63774720
+# HELP nodejs_heap_size_used_bytes Process heap size used from Node.js in bytes.
+# TYPE nodejs_heap_size_used_bytes gauge
+nodejs_heap_size_used_bytes 11753416
+# HELP http_requests_total Total HTTP requests
+# TYPE http_requests_total counter
+http_requests_total{method="GET",route="/metrics",status_code="200"} 4
+http_requests_total{method="GET",route="/health",status_code="200"} 7
+http_requests_total{method="GET",route="/api/simulate-error",status_code="500"} 37
+http_requests_total{method="POST",route="/api/orders",status_code="201"} 17
+http_requests_total{method="GET",route="/api/books",status_code="500"} 3
+http_requests_total{method="GET",route="/api/books",status_code="200"} 12

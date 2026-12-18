@@ -1,0 +1,47 @@
+$ kubectl get pods -n bookstore -o wide
+NAME                        READY   STATUS    RESTARTS   AGE     IP            NODE                      NOMINATED NODE   READINESS GATES
+backend-78f657d4f4-shcdk    1/1     Running   0          58s     10.244.0.16   bookstore-control-plane   <none>           <none>
+backend-78f657d4f4-wf8t7    1/1     Running   0          72s     10.244.0.15   bookstore-control-plane   <none>           <none>
+frontend-559ddc856-jf9pb    1/1     Running   0          6m40s   10.244.0.9    bookstore-control-plane   <none>           <none>
+frontend-559ddc856-t8ltf    1/1     Running   0          6m40s   10.244.0.8    bookstore-control-plane   <none>           <none>
+postgres-85694b5859-85492   1/1     Running   0          41s     10.244.0.17   bookstore-control-plane   <none>           <none>
+
+$ kubectl get svc -n bookstore
+NAME       TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
+backend    ClusterIP   10.96.219.135   <none>        3000/TCP       6m40s
+frontend   NodePort    10.96.40.81     <none>        80:30081/TCP   6m40s
+postgres   ClusterIP   10.96.205.50    <none>        5432/TCP       6m40s
+
+$ kubectl get pvc -n bookstore
+NAME           STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+postgres-pvc   Bound    pvc-d0a2c21c-e0c9-48b1-99c3-7e6be48e0f66   1Gi        RWO            standard       <unset>                 6m40s
+
+$ kubectl get deploy,configmap,secret,ingress,hpa -n bookstore
+NAME                       READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/backend    2/2     2            2           6m41s
+deployment.apps/frontend   2/2     2            2           6m41s
+deployment.apps/postgres   1/1     1            1           6m41s
+
+NAME                         DATA   AGE
+configmap/bookstore-config   5      6m41s
+configmap/kube-root-ca.crt   1      6m41s
+
+NAME                     TYPE     DATA   AGE
+secret/postgres-secret   Opaque   2      6m41s
+
+NAME                                          CLASS   HOSTS   ADDRESS   PORTS   AGE
+ingress.networking.k8s.io/bookstore-ingress   nginx   *                 80      6m41s
+
+NAME                                              REFERENCE            TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/backend-hpa   Deployment/backend   cpu: <unknown>/70%   2         5         2          6m41s
+
+$ kubectl get pods,svc -n monitoring
+NAME                                      READY   STATUS    RESTARTS   AGE
+pod/grafana-74f5d9d894-h7h2k              1/1     Running   0          6m34s
+pod/kube-state-metrics-7674bc9f84-ppvvr   1/1     Running   0          6m34s
+pod/prometheus-6bc7cfd6cf-clbkf           1/1     Running   0          6m34s
+
+NAME                         TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)          AGE
+service/grafana              NodePort    10.96.162.214   <none>        3000:30030/TCP   6m34s
+service/kube-state-metrics   ClusterIP   10.96.37.55     <none>        8080/TCP         6m35s
+service/prometheus           NodePort    10.96.180.168   <none>        9090:30090/TCP   6m34s

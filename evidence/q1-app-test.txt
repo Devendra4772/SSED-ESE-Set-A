@@ -1,0 +1,11 @@
+$ curl http://localhost:30081/api/books
+[{"id":1,"title":"The Kubernetes Book","author":"Nigel Poulton","price":"29.99","created_at":"2026-12-18T05:24:59.388Z"},{"id":2,"title":"Designing Data-Intensive Applications","author":"Martin Kleppmann","price":"45.00","created_at":"2026-12-18T05:24:59.388Z"},{"id":3,"title":"Kubernetes Up and Running","author":"Burns, Beda, Hightower","price":"39.50","created_at":"2026-12-18T05:26:05.940Z"}]
+
+$ curl -X POST http://localhost:30081/api/orders -d '{"bookIds":[1]}'
+{"message":"Demo order accepted","bookIds":[1],"orderId":"ORD-1797571787790"}
+HTTP 201
+
+$ curl http://localhost:30081/health (via backend Service)
+{"status":"ok"}
+
+# Persistence test: book id 3 was added, then the postgres Pod was deleted twice; it is still listed above.

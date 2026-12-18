@@ -1,0 +1,13 @@
+# Grafana alert rule (provisioned) and its state history in this test
+Pending since 2026-12-18T05:26:10Z, Alerting (firing) at 2026-12-18T05:28:10Z  (= 2 minutes, 'for: 2m')
+Traffic: scripts/traffic.sh errors (about 50% of /api requests hit /api/simulate-error -> HTTP 500)
+
+group: bookstore-backend-errors  interval: 30 s
+rule : Bookstore API - HTTP 5xx error rate above 5%
+state: firing  health: ok
+query: (
+  (sum(rate(http_requests_total{job="bookstore-backend", route=~"/api/.*", status_code=~"5.."}[5m])) or vector(0))
+  /
+  clamp_min(sum(rate(http_requests_total{job="bookstore-backend", route=~"/api/.*"}[5m])), 0.001)
+) * 100
+ | sum(rate(http_requests_total{job="bookstore-backend", route=~"/api/.*"}[5m]))
