@@ -1,0 +1,24 @@
+# kubectl apply -k grafana/   (after: kubectl apply -k prometheus/)
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: monitoring
+resources:
+  - grafana-deployment.yaml
+configMapGenerator:
+  - name: grafana-datasources
+    files:
+      - provisioning/datasources.yaml
+  - name: grafana-dashboard-provider
+    files:
+      - provisioning/dashboards.yaml
+  - name: grafana-alert-rules
+    files:
+      - provisioning/alert-rules.yaml
+  - name: grafana-dashboards
+    files:
+      - dashboards/online-bookstore-monitoring.json
+secretGenerator:
+  - name: grafana-admin
+    literals:
+      - admin-user=admin
+      - admin-password=Bookstore2026
