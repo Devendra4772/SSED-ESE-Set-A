@@ -6,6 +6,9 @@ import client from 'prom-client';
 const app = express();
 const port = Number(process.env.PORT || 3000);
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+// Without this handler, an idle connection dropped by PostgreSQL (for example
+// when the database Pod restarts) emits an unhandled 'error' and kills the API.
+pool.on('error', err => console.error('PostgreSQL idle client error:', err.message));
 app.use(cors());
 app.use(express.json());
 
@@ -51,6 +54,12 @@ app.post('/api/books', async (req, res, next) => {
 app.post('/api/orders', (req, res) => res.status(201).json({
   message: 'Demo order accepted', bookIds: req.body.bookIds || [], orderId: `ORD-${Date.now()}`
 }));
+// Controlled test endpoint for the Grafana 5xx alert (Q2 Part C).
+// Only enabled when ENABLE_TEST_ERRORS=true (set in the ConfigMap).
+if (process.env.ENABLE_TEST_ERRORS === 'true') {
+  app.get('/api/simulate-error', (_req, res) =>
+    res.status(500).json({ error: 'Simulated server error for alert testing' }));
+}
 app.get('/metrics', async (_req, res) => {
   res.set('Content-Type', client.register.contentType);
   res.end(await client.register.metrics());
@@ -59,5 +68,17 @@ app.use((err, _req, res, _next) => {
   console.error(err); res.status(500).json({ error: 'Internal server error' });
 });
 
-initDb().then(() => app.listen(port, '0.0.0.0', () => console.log(`Bookstore API on ${port}`)))
+// Retry while the database is still starting instead of exiting on the first failure.
+async function initDbWithRetry(attempts = 30, delayMs = 2000) {
+  for (let i = 1; ; i++) {
+    try { return await initDb(); }
+    catch (err) {
+      if (i >= attempts) throw err;
+      console.error(`Database not ready (attempt ${i}/${attempts}): ${err.message}`);
+      await new Promise(r => setTimeout(r, delayMs));
+    }
+  }
+}
+
+initDbWithRetry().then(() => app.listen(port, '0.0.0.0', () => console.log(`Bookstore API on ${port}`)))
   .catch(err => { console.error('Database initialization failed', err); process.exit(1); });
