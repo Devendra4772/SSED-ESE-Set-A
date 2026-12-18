@@ -1,0 +1,14 @@
+# Non-sensitive configuration
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bookstore-config
+  namespace: bookstore
+data:
+  # Kubernetes Service DNS name of the PostgreSQL Service
+  DB_HOST: postgres.bookstore.svc.cluster.local
+  DB_PORT: "5432"
+  DB_NAME: bookstore
+  PORT: "3000"
+  # Enables GET /api/simulate-error (HTTP 500) for the alert demonstration
+  ENABLE_TEST_ERRORS: "true"
